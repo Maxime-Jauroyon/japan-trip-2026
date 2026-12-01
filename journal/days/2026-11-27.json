@@ -7,12 +7,16 @@
    "status": "done",
    "doneAt": 1795779164696,
    "by": "Maxime",
-   "at": 1796146810990,
+   "at": 1796146838671,
    "photos": [
     "mx4zfol9v08.jpg",
     "mx4zforh2id.jpg",
     "mx4zfoxipqz.jpg",
     "mx4zfp2uv91.jpg"
+   ],
+   "gone": [
+    "mx4zfp2uv91.jpg",
+    "mx4zfoxipqz.jpg"
    ]
   },
   "p:ginza-itoya": {
@@ -22,7 +26,12 @@
    "status": "done",
    "doneAt": 1795781684065,
    "by": "Maxime",
-   "at": 1795781684065
+   "at": 1796146831262,
+   "photos": [
+    "mx4zg4e0tcm.jpg",
+    "mx4zg4jopmm.jpg",
+    "mx4zg4php6q.jpg"
+   ]
   },
   "p:balade-de-ginza-a-shinagawa": {
    "id": "p:balade-de-ginza-a-shinagawa",
