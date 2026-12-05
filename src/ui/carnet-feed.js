@@ -8,6 +8,7 @@ import { CITIES, TRAVELERS } from "../core/data.js";
 import { esc } from "../core/dom.js";
 import { clockJst } from "../domain/journal.js";
 import { storyButtonHtml } from "./story-player.js";
+import { initHScroll } from "./hscroll.js";
 
 /** Onglet (« feed » = Journées, « hearts » = Coups de cœur), jour filtré et personne choisie (gardés tant que la page est ouverte). */
 export const feedState = { mode: "feed", filter: null, who: null, vote: "likes" };
@@ -184,6 +185,7 @@ export function bindCarnet(root, again, ctx){
     if (post) { post.classList.add("in"); post.scrollIntoView({ block: "start", behavior: "smooth" }); post.classList.add("flash"); setTimeout(() => post.classList.remove("flash"), 2400); }
   }));
   centerRoute(root);
+  initHScroll(root);   // molette, glisser et flèches pour la souris (PC)
   root.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => { feedState.vote = b.dataset.vote; feedState.who = null; again(); }));
   root.querySelectorAll("[data-who]").forEach(b => b.addEventListener("click", () => { feedState.who = b.dataset.who || null; again(); }));
   root.querySelectorAll("[data-goday]").forEach(b => b.addEventListener("click", () => { feedState.mode = "feed"; feedState.filter = Number(b.dataset.goday); again(); }));
