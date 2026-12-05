@@ -193,7 +193,7 @@ export function openPhotoViewer(list, index){
     viewer.setAttribute("aria-label", "Photo");
     viewer.innerHTML =
       `<button type="button" class="jv-close" aria-label="Fermer">×</button><span class="jv-pos"></span>` +
-      `<div class="jv-stage"><img alt="" /><video class="jv-video" muted loop playsinline controls hidden></video><span class="jv-heart" aria-hidden="true">❤️</span></div>` +
+      `<div class="jv-stage"><button type="button" class="jv-nav jv-prev" aria-label="Photo précédente">‹</button><button type="button" class="jv-nav jv-next" aria-label="Photo suivante">›</button><img alt="" /><video class="jv-video" muted loop playsinline controls hidden></video><span class="jv-heart" aria-hidden="true">❤️</span></div>` +
       `<div class="jv-cap"><strong></strong><small></small></div>` +
       `<div class="jv-tools"><button type="button" class="jv-save">⬇ Enregistrer la photo</button></div>` +
       `<div class="jr-viewer-bar"><button type="button" class="jv-like"></button><button type="button" class="jv-dislike" aria-label="Je n’ai pas aimé"></button><button type="button" class="jv-star"></button>` +
@@ -211,6 +211,18 @@ export function openPhotoViewer(list, index){
       if (now - lastTap < 320) { likeCurrent(true); lastTap = 0; } else lastTap = now;
     });
     stage.addEventListener("dblclick", () => likeCurrent(true));
+    stage.querySelector(".jv-prev").onclick = e => { e.stopPropagation(); showViewer(vIdx - 1); };
+    stage.querySelector(".jv-next").onclick = e => { e.stopPropagation(); showViewer(vIdx + 1); };
+    let lastWheel = 0;   // molette ou pavé tactile : une photo par geste
+    stage.addEventListener("wheel", e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(d) < 8) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastWheel < 350) return;
+      lastWheel = now;
+      showViewer(vIdx + (d > 0 ? 1 : -1));
+    }, { passive: false });
     viewer.querySelector(".jv-close").onclick = closeViewer;
     viewer.querySelector(".jv-save").onclick = saveCurrent;
     viewer.querySelector(".jv-like").onclick = () => likeCurrent(false);
