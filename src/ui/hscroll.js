@@ -1,40 +1,49 @@
 /* Défilement horizontal à la souris (PC) : molette et glisser sur les bandes du Carnet, flèches et clavier sur les carrousels de photos.
    Au tactile, le balayage natif suffit : rien n’est ajouté (les flèches sont masquées par le CSS hors souris). */
 
-const BANDES = ".cn-stories, .cn-days, .cn-route";
+/** Bandes qui défilent seulement en horizontal (Carnet, jours, onglets, phrases, journal) : molette et glisser à la souris. */
+const BANDES = ".cn-stories, .cn-days, .cn-route, .day-strip, .seg-tabs, .phrase-jump, .jr-strip";
 
 /** Molette verticale → défilement horizontal, seulement si la bande déborde (sinon la page défile normalement). */
-function bindWheel(el){
-  el.addEventListener("wheel", e => {
-    if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const next = Math.min(max, Math.max(0, el.scrollLeft + e.deltaY));
-    if (next === el.scrollLeft) return;   // au bout : laisser la page reprendre la main
-    e.preventDefault();
-    el.scrollLeft = next;
-  }, { passive: false });
+function onWheel(e){
+  const el = e.target.closest && e.target.closest(BANDES);
+  if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  const max = el.scrollWidth - el.clientWidth;
+  const next = Math.min(max, Math.max(0, el.scrollLeft + e.deltaY));
+  if (next === el.scrollLeft) return;   // au bout : laisser la page reprendre la main
+  e.preventDefault();
+  el.scrollLeft = next;
 }
 
 /** Glisser à la souris ; un clic simple reste un clic (seuil de 5 px). */
-function bindDrag(el){
-  let down = null;
-  let moved = false;
-  el.addEventListener("pointerdown", e => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || el.scrollWidth <= el.clientWidth) return;
-    down = { x: e.clientX, left: el.scrollLeft }; moved = false;
+function bindDrag(){
+  let down = null, moved = false;
+  document.addEventListener("pointerdown", e => {
+    const el = e.pointerType === "mouse" && e.button === 0 && e.target.closest && e.target.closest(BANDES);
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    down = { el, x: e.clientX, left: el.scrollLeft }; moved = false;
   });
-  window.addEventListener("pointermove", e => {
-    if (!down || !el.isConnected) return;
+  document.addEventListener("pointermove", e => {
+    if (!down) return;
     const dx = e.clientX - down.x;
     if (!moved && Math.abs(dx) < 5) return;
     moved = true;
-    el.classList.add("dragging");
-    el.scrollLeft = down.left - dx;
+    down.el.classList.add("dragging");
+    down.el.scrollLeft = down.left - dx;
   });
-  const end = () => { down = null; el.classList.remove("dragging"); };
-  window.addEventListener("pointerup", end);
-  window.addEventListener("pointercancel", end);
-  el.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  const end = () => { if (down) down.el.classList.remove("dragging"); down = null; };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+  document.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+
+let started = false;
+/** À appeler une fois depuis main.js : branche la souris sur toutes les bandes (présentes ou créées plus tard). */
+export function initHScroll(){
+  if (started) return;
+  started = true;
+  document.addEventListener("wheel", onWheel, { passive: false });
+  bindDrag();
 }
 
 /** Flèches précédent / suivant et touches ← → sur un carrousel de photos ; la position restante suit le défilement. */
@@ -67,13 +76,8 @@ function bindCarousel(car){
   sync();
 }
 
-/** Branche le défilement souris sur le Carnet ; à rappeler après chaque redessin (le DOM est recréé). */
-export function initHScroll(root){
-  root.querySelectorAll(BANDES).forEach(el => {
-    if (el.dataset.hscroll) return;
-    el.dataset.hscroll = "1";
-    bindWheel(el); bindDrag(el);
-  });
+/** Flèches des carrousels de photos ; à rappeler après chaque redessin du Carnet (le DOM est recréé). */
+export function bindCarousels(root){
   root.querySelectorAll(".vy-car").forEach(car => {
     if (car.dataset.hscroll) return;
     car.dataset.hscroll = "1";
