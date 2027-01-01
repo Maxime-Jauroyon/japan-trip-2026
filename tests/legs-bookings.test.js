@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LEGS } from "../src/core/data.js";
+import { LEGS, PREP_CHECKS } from "../src/core/data.js";
 import { bookingOpenStatus, collectDoneTodos, collectPrepReminders, collectTodos, todoDueLabel } from "../src/domain/bookings.js";
 import { pinKind, stopPinKind } from "../src/domain/classify.js";
 import { legEndPoint, legRouteParts, legsInJourney, legVehicleKind } from "../src/domain/legs.js";
 import { loadTripData } from "./helpers.js";
 
 loadTripData();
+// Les données n’ont plus d’alerte Préparatifs (voyage terminé) : un rappel factice à date fixe garde la logique testée.
+PREP_CHECKS.push({ id: "kintetsu-eticket", label: "Rappel de test", meta: "", remindFrom: "2026-11-20", done: false });
 
 test("type de véhicule selon le mode", () => {
   assert.equal(legVehicleKind("Avion"), "plane");

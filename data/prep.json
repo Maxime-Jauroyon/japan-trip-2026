@@ -1,37 +1,5 @@
 {
-  "checks": [
-    {
-      "id": "kintetsu-eticket",
-      "label": "Kintetsu : retrouver les mails des 2 e-tickets et tester l’affichage",
-      "meta": "22 nov Kyoto 14:55 → Kintetsu-Nara 15:28 · 23 nov Kintetsu-Nara 16:08 → Osaka-Namba 16:43 · pas de capture d’écran : e-mail de confirmation → « Review/refund/change of purchased ticket(s) » → saisir les infos → afficher l’e-ticket sur le téléphone · tester avec internet avant le jour J · l’e-ticket ne couvre que les suppléments : prévoir la Suica pour le tarif de base (environ 760 ¥ par personne, à confirmer)",
-      "remindFrom": "2026-11-20",
-      "done": false
-    },
-    {
-      "id": "detaxe-depart",
-      "label": "Détaxe : confirmer l’export aux bornes de Haneda T3 (prévu le 28 nov)",
-      "meta": "Nouveau système depuis nov. 2026 : la taxe est payée en magasin (passeport montré à la caisse), puis l’export se confirme à une borne du hall des départs (ou avec Visit Japan Web), avant d’enregistrer les bagages et dans les 90 jours après l’achat · prendre les passeports, les achats non utilisés et les reçus · à vérifier sur place : si la borne accepte la confirmation la veille du vol",
-      "remindFrom": "2026-11-28",
-      "done": false
-    },
-    {
-      "id": "douane-retour-france",
-      "label": "Douane au retour en France : garder les reçus et déclarer ce qui dépasse 430 € par personne",
-      "meta": "Franchise de 430 € par voyageur de plus de 15 ans arrivant par avion (hors alcool et tabac) · au-dessus du seuil : droits de douane + TVA, d’après les sources sur la totalité de la valeur (forfait de 2,5 % possible jusqu’à 700 € HT, à confirmer avec le simulateur de la douane) · couloir rouge à CDG · le seuil est individuel : seul compte ce que chacun rapporte (suivi dans Sur place › Souvenirs) · garder tous les reçus",
-      "remindFrom": "2026-11-28",
-      "done": false,
-      "links": [
-        {
-          "label": "Bercy — achats à l’étranger, limites et taxes",
-          "url": "https://www.economie.gouv.fr/particuliers/voyager-et-se-deplacer/achats-letranger-quelles-limitations-et-quelles-taxes-douanieres"
-        },
-        {
-          "label": "Douane — achats rapportés de l’étranger, que déclarer",
-          "url": "https://www.douane.gouv.fr/actualites/achats-et-cadeaux-rapportes-de-letranger-que-faut-il-declarer"
-        }
-      ]
-    }
-  ],
+  "checks": [],
   "budget": [
     {
       "label": "Vols A/R",
