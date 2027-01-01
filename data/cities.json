@@ -1,0 +1,58 @@
+{
+  "countryBounds": {
+    "west": 97.0,
+    "south": 5.5,
+    "east": 106.0,
+    "north": 20.6
+  },
+  "cities": [
+    {
+      "id": "exemple",
+      "name": "Ville exemple",
+      "lat": 13.7563,
+      "lng": 100.5018,
+      "map": {
+        "bounds": {
+          "west": 100.3,
+          "south": 13.6,
+          "east": 100.7,
+          "north": 13.9
+        },
+        "label": {
+          "side": "right",
+          "minZoom": 0
+        }
+      },
+      "stays": [
+        {
+          "id": "exemple-1",
+          "label": "Séjour 1",
+          "from": "1 mars",
+          "to": "2 mars",
+          "nights": "1 nuit",
+          "hotel": {
+            "name": "Hôtel à choisir",
+            "area": "Quartier",
+            "address": "À renseigner",
+            "lat": 13.7563,
+            "lng": 100.5018,
+            "checkIn": "lun. 1 mars · à partir de 15:00",
+            "checkOut": "mar. 2 mars · jusqu’à 11:00",
+            "status": "placeholder",
+            "payment": "À renseigner",
+            "price": "À renseigner",
+            "photos": [],
+            "notes": [
+              "Remplacez cette fiche par votre hôtel (nom, adresse, coordonnées, horaires)."
+            ],
+            "desc": "Exemple de fiche d’hôtel."
+          },
+          "days": {
+            "from": 1,
+            "to": 2
+          }
+        }
+      ]
+    }
+  ]
+}

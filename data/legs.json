@@ -1,0 +1,80 @@
+[
+  {
+    "id": "arrive",
+    "title": "Vol aller",
+    "subtitle": "Jour 1",
+    "mode": "Avion",
+    "depart": "Départ · 1 mars · 06:00",
+    "arrive": "Arrivée · 1 mars · 09:00",
+    "duration": "~2 h",
+    "operator": "Compagnie (exemple)",
+    "seat": "—",
+    "ref": "—",
+    "status": "placeholder",
+    "payment": "À renseigner",
+    "price": "À renseigner",
+    "skipMap": true,
+    "from": {
+      "id": "exemple",
+      "lat": 13.69,
+      "lng": 100.75
+    },
+    "to": {
+      "city": "exemple"
+    },
+    "via": [],
+    "fromStop": {
+      "kind": "Aéroport",
+      "name": "Aéroport de départ"
+    },
+    "toStop": {
+      "kind": "Aéroport",
+      "name": "Aéroport d’arrivée",
+      "lat": 13.69,
+      "lng": 100.75
+    },
+    "details": [
+      "À renseigner : horaires, terminal, bagages."
+    ],
+    "tips": "À renseigner."
+  },
+  {
+    "id": "depart",
+    "title": "Vol retour",
+    "subtitle": "Jour 2",
+    "mode": "Avion",
+    "depart": "Départ · 2 mars · 18:00",
+    "arrive": "Arrivée · 2 mars · 20:00",
+    "duration": "~2 h",
+    "operator": "Compagnie (exemple)",
+    "seat": "—",
+    "ref": "—",
+    "status": "placeholder",
+    "payment": "À renseigner",
+    "price": "À renseigner",
+    "skipMap": true,
+    "from": {
+      "id": "exemple",
+      "lat": 13.69,
+      "lng": 100.75
+    },
+    "to": {
+      "city": "exemple"
+    },
+    "via": [],
+    "fromStop": {
+      "kind": "Aéroport",
+      "name": "Aéroport de la ville exemple",
+      "lat": 13.69,
+      "lng": 100.75
+    },
+    "toStop": {
+      "kind": "Aéroport",
+      "name": "Aéroport de départ"
+    },
+    "details": [
+      "À renseigner : horaires, terminal, bagages."
+    ],
+    "tips": "À renseigner."
+  }
+]

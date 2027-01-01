@@ -1,0 +1,80 @@
+{
+  "onsite": [],
+  "context": {},
+  "daily": {
+    "basics": [
+      {
+        "fr": "Bonjour",
+        "jp": "(à remplacer)",
+        "ro": "(à remplacer)",
+        "note": "Remplacez ces exemples par les phrases de la langue du pays : jp = langue locale, ro = prononciation."
+      }
+    ],
+    "periods": [
+      {
+        "id": "morning",
+        "label": "Matin",
+        "icon": "🌅",
+        "from": "04:00",
+        "hello": {
+          "fr": "Bonjour (matin)",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        },
+        "bye": {
+          "fr": "Au revoir (en partant)",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        }
+      },
+      {
+        "id": "day",
+        "label": "Journée",
+        "icon": "☀️",
+        "from": "10:30",
+        "hello": {
+          "fr": "Bonjour (journée)",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        },
+        "bye": {
+          "fr": "Au revoir (en partant)",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        }
+      },
+      {
+        "id": "evening",
+        "label": "Soir",
+        "icon": "🌇",
+        "from": "17:00",
+        "hello": {
+          "fr": "Bonsoir",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        },
+        "bye": {
+          "fr": "Au revoir, bonne soirée",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        }
+      },
+      {
+        "id": "night",
+        "label": "Nuit",
+        "icon": "🌙",
+        "from": "21:00",
+        "hello": {
+          "fr": "Bonsoir",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        },
+        "bye": {
+          "fr": "Bonne nuit",
+          "jp": "(à remplacer)",
+          "ro": "(à remplacer)"
+        }
+      }
+    ]
+  }
+}

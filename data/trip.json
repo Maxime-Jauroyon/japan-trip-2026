@@ -1,0 +1,54 @@
+{
+  "title": "Mon voyage",
+  "shortTitle": "Voyage",
+  "startDate": "2027-03-01",
+  "endDate": "2027-03-02",
+  "datesLabel": "1–2 mars 2027",
+  "datesLabelLong": "1–2 mars 2027",
+  "startLabel": "1 mars 2027",
+  "climateMonth": "mars",
+  "travelers": [
+    "Voyageur 1",
+    "Voyageur 2"
+  ],
+  "timezone": "Asia/Bangkok",
+  "tzLabel": "heure locale",
+  "lang": "th",
+  "country": {
+    "name": "Thaïlande",
+    "in": "en Thaïlande",
+    "from": "de la Thaïlande"
+  },
+  "currency": {
+    "code": "THB",
+    "symbol": "฿",
+    "name": "Bahts",
+    "quick": [
+      50,
+      100,
+      500,
+      1000
+    ],
+    "decimals": 2
+  },
+  "fxDefault": 38,
+  "emergency": [
+    {
+      "label": "Urgences (exemple)",
+      "number": "191",
+      "note": "À remplacer par les numéros du pays"
+    }
+  ],
+  "holidays": [],
+  "journal": {
+    "repo": "",
+    "branch": "journal"
+  },
+  "souvenirs": {
+    "franchiseEur": 430,
+    "personnes": [
+      "Voyageur 1",
+      "Voyageur 2"
+    ]
+  }
+}

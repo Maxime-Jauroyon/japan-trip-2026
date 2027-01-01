@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Mon voyage" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0c1118" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Mon voyage</title>
+  <script>
+    /* Mode app (iOS) : classe dispo avant le CSS */
+    (function () {
+      var standalone = window.navigator.standalone === true ||
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches;
+      if (standalone) document.documentElement.classList.add("standalone");
+    })();
+    /* Thème (Réglages) : appliqué avant le CSS pour éviter un flash */
+    (function () {
+      var pref = "auto";
+      try { pref = localStorage.getItem("voyage-trip-theme-v1") || "auto"; } catch (e) {}
+      var dark = true;
+      try { dark = window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) {}
+      var t = pref === "light" || pref === "dark" ? pref : (dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", t === "light" ? "#f6f2ea" : "#0c1118");
+    })();
+  </script>
+  <link rel="icon" href="./img/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="./img/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="./img/icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./lib/maplibre/maplibre-gl.css?v=5.24.0" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=420" />
+  <link rel="stylesheet" href="./styles/base.css?v=420" />
+  <link rel="stylesheet" href="./styles/views.css?v=420" />
+  <link rel="stylesheet" href="./styles/panel.css?v=420" />
+  <link rel="stylesheet" href="./styles/components.css?v=420" />
+  <link rel="stylesheet" href="./styles/print.css?v=420" />
+  <link rel="stylesheet" href="./styles/map.css?v=420" />
+  <link rel="stylesheet" href="./styles/settings.css?v=420" />
+  <link rel="stylesheet" href="./styles/voyage.css?v=420" />
+  <link rel="stylesheet" href="./styles/theme-light.css?v=420" />
+  <link rel="stylesheet" href="./styles/mobile.css?v=420" />
+  <link rel="stylesheet" href="./styles/standalone.css?v=420" />
+</head>
+<body>
+  <div class="app tab-map">
+    <header>
+      <h1 class="brand">
+        <img class="brand-mark" src="./img/logo.svg" alt="" width="38" height="38" />
+        <span class="brand-text">
+          <span class="brand-title">Mon voyage</span>
+          <span class="brand-sub"></span>
+        </span>
+      </h1>
+      <span class="offline-status" id="offline-status" role="status" aria-live="polite"></span>
+      <button type="button" class="search-btn" id="search-open" title="Rechercher (/)" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </header>
+    <nav class="tabs" id="app-tabs" aria-label="Sections">
+      <button type="button" data-tab="map" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.7"/></svg><span>Carte</span></button>
+      <button type="button" data-tab="prep"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5V3h6v1.5M8.5 10.5l1.6 1.6 3-3.2M8.5 16h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Préparatifs</span></button>
+      <button type="button" data-tab="onsite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Sur place</span></button>
+      <button type="button" data-tab="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m5 17 4.5-4.2 3 2.8 2.5-2.3L19 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Carnet</span></button>
+      <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Réglages</span></button>
+    </nav>
+    <main>
+      <div id="view-map">
+      <nav id="city-list"></nav>
+      <div id="stage" class="mode-country">
+        <div id="map" class="map-root" role="region" aria-label="Carte interactive du voyage"></div>
+        <div class="map-fallback" id="map-fallback" hidden><p></p></div>
+      </div>
+      <div class="city-banner" id="city-banner" hidden></div>
+      <div class="hint" id="hint">Glisser · pincer pour zoomer · toucher une ville</div>
+      <div class="map-ctrl" id="zoom-ui">
+        <div class="map-ctrl-group map-ctrl-zoom">
+          <button type="button" id="z-in" title="Zoom +" aria-label="Zoomer">+</button>
+          <button type="button" id="z-out" title="Zoom −" aria-label="Dézoomer">−</button>
+        </div>
+        <div class="map-ctrl-group">
+          <button type="button" id="z-north" title="Nord en haut" aria-label="Remettre le nord en haut"><svg class="compass-needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.2 9H8.8L12 3z" fill="#e2583e"/><path d="M12 21l-3.2-9h6.4L12 21z" fill="currentColor" opacity=".55"/></svg></button>
+          <button type="button" id="z-3d" class="btn-3d" title="Vue à plat">2D</button>
+        </div>
+        <div class="map-ctrl-group">
+          <button type="button" id="z-locate" class="btn-locate" title="Ma position" aria-label="Ma position" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="locate-dot" cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>
+        </div>
+      </div>
+      <button type="button" class="home-btn" id="z-home" title="Vue d’ensemble" aria-label="Retour à la carte du pays" data-fill="home-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h4v-5h3v5h4v-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <aside class="overlay" id="panel"></aside>
+      </div>
+
+      <section id="view-prep" class="info-view" aria-label="Préparatifs">
+        <div class="info-wrap">
+          <div class="view-head">
+            <h2>Préparatifs</h2>
+            <div class="prep-progress" id="prep-progress"></div>
+          </div>
+          <nav class="seg-tabs" id="prep-tabs" role="tablist" aria-label="Sections des préparatifs">
+            <button type="button" role="tab" data-pane="todo">À faire<span class="seg-count" id="prep-count-todo"></span></button>
+            <button type="button" role="tab" data-pane="budget">Budget</button>
+            <button type="button" role="tab" data-pane="infos">Infos</button>
+          </nav>
+
+          <div class="prep-pane prep-todo-sec" data-pane="todo" id="prep-todo-sec">
+            <p class="lead prep-todo-lead" id="prep-todo-lead"></p>
+            <div id="prep-todo"></div>
+          </div>
+          <div class="prep-pane" data-pane="budget" hidden>
+            <div class="budget-hero" id="prep-budget-hero"></div>
+            <div class="budget-list" id="prep-budget"></div>
+            <p class="lead travelers" id="prep-travelers"></p>
+          </div>
+          <div class="prep-pane" data-pane="infos" hidden>
+            <div class="practical-grid" id="prep-practical"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-onsite" class="info-view" aria-label="Sur place">
+        <div class="info-wrap">
+          <div class="view-head"><h2>Sur place</h2></div>
+
+          <nav class="seg-tabs" id="onsite-tabs" role="tablist" aria-label="Sections de Sur place">
+            <button type="button" role="tab" data-pane="today">Aujourd’hui</button>
+            <button type="button" role="tab" data-pane="journal">Journal</button>
+            <button type="button" role="tab" data-pane="money">Argent</button>
+            <button type="button" role="tab" data-pane="souvenirs">Souvenirs</button>
+            <button type="button" role="tab" data-pane="phrases">Phrases</button>
+            <button type="button" role="tab" data-pane="sos">Urgences</button>
+          </nav>
+
+          <div class="prep-pane" data-pane="today">
+          <div id="onsite-today"></div>
+          <div class="tool-card next-card" id="onsite-next" hidden></div>
+          <div class="tool-card tickets-card" id="onsite-tickets" hidden></div>
+          </div>
+
+          <div class="prep-pane" data-pane="journal" hidden>
+            <div class="tool-card journal-card" id="onsite-journal"></div>
+          </div>
+
+          <div class="prep-pane" data-pane="money" hidden>
+          <div class="tool-card fx" id="onsite-fx">
+            <div class="tool-head"><h3>Convertisseur</h3>
+              <label class="fx-rate"><input type="number" id="fx-rate" inputmode="decimal" min="0" step="any" aria-label="Devise locale pour 1 euro" /><span><b data-fill="cur-symbol">¥</b> = 1 €</span></label>
+            </div>
+            <p class="fx-note" id="fx-note" aria-live="polite"></p>
+            <div class="fx-main">
+              <label class="fx-field"><span data-fill="cur-name">Yens</span><input type="number" id="fx-yen" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+              <span class="fx-eq" aria-hidden="true">=</span>
+              <label class="fx-field"><span>Euros</span><input type="number" id="fx-eur" inputmode="decimal" min="0" step="0.01" placeholder="0" /></label>
+            </div>
+            <div class="fx-quick" id="fx-quick" aria-label="Montants rapides"></div>
+          </div>
+
+          </div>
+
+          <div class="prep-pane" data-pane="souvenirs" hidden>
+            <div id="onsite-souvenirs"></div>
+          </div>
+
+          <div class="prep-pane" data-pane="phrases" hidden>
+          <div class="tool-card">
+            <div class="tool-head"><h3>Phrases utiles</h3></div>
+            <p class="phrase-lead">Touchez une phrase pour l’afficher en grand et la montrer.</p>
+            <div id="phrase-quick"></div>
+            <div class="phrase-jump" id="phrase-jump"></div>
+            <div class="phrase-groups" id="onsite-phrases"></div>
+          </div>
+
+          </div>
+
+          <div class="prep-pane" data-pane="sos" hidden>
+          <div class="tool-card">
+            <div class="tool-head"><h3>Urgences</h3></div>
+            <div class="sos-grid" id="onsite-sos"></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-carnet" class="info-view" aria-label="Carnet">
+        <div class="info-wrap">
+          <div class="view-head"><h2>Carnet</h2></div>
+          <div class="cn-status" id="carnet-status"></div>
+          <div class="cn-hq" id="carnet-hq"></div>
+          <div id="carnet-body"></div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="info-view" aria-label="Réglages">
+        <div class="info-wrap">
+          <div class="view-head"><h2>Réglages</h2></div>
+
+          <div class="tool-card">
+            <div class="tool-head"><h3>Apparence</h3></div>
+            <div class="segmented" id="theme-picker" role="radiogroup" aria-label="Thème">
+              <button type="button" role="radio" data-theme-choice="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg><span>Auto</span></button>
+              <button type="button" role="radio" data-theme-choice="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Clair</span></button>
+              <button type="button" role="radio" data-theme-choice="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Sombre</span></button>
+            </div>
+            <p class="setting-hint">« Auto » suit le mode clair / sombre de l’iPhone.</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-head"><h3>Carte</h3></div>
+            <label class="switch-row">
+              <span class="switch-text"><strong>Relief 3D</strong><small>Montagnes en relief sur la carte. Désactiver pour économiser la batterie.</small></span>
+              <input type="checkbox" id="relief-toggle" class="switch" />
+            </label>
+          </div>
+
+          <div class="tool-card" id="journal-settings">
+            <div class="tool-head"><h3>Journal partagé</h3></div>
+            <p class="setting-text">Pour que <span data-fill="travelers">les voyageurs</span> voient les mêmes activités et photos : colle ici le jeton GitHub (à faire sur chaque téléphone).</p>
+            <div class="segmented" id="journal-author" role="radiogroup" aria-label="Qui es-tu ?"></div>
+            <label class="jr-field"><span>Jeton GitHub</span><input type="password" id="journal-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" /></label>
+            <div class="offline-actions">
+              <button type="button" class="btn-primary" id="journal-test">Tester la connexion</button>
+              <button type="button" class="btn-secondary" id="journal-sync">Synchroniser</button>
+            </div>
+            <p class="offline-maps-status" id="journal-status">…</p>
+            <details class="journal-help"><summary>Comment créer le jeton ?</summary>
+              <ol class="ios-steps">
+                <li>Sur github.com : <strong>Settings → Developer settings → Fine-grained tokens → Generate new token</strong>.</li>
+                <li><strong>Repository access</strong> : « Only select repositories » → <span data-fill="journal-repo">ce dépôt</span>.</li>
+                <li><strong>Permissions → Contents : Read and write</strong> (rien d’autre).</li>
+                <li>Durée : jusqu’à quelques jours après la fin du voyage. Copie le jeton et colle-le ici (et sur le téléphone de l’autre).</li>
+              </ol>
+              <p class="setting-hint">Le jeton ne sert qu’à ce dépôt et reste sur le téléphone ; tu peux le révoquer à tout moment sur GitHub. Les activités et photos sont enregistrées sur la branche « journal » du dépôt.</p>
+            </details>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-head"><h3>Cartes hors ligne</h3></div>
+            <p class="setting-text"><span data-fill="offline-area">Le pays et les villes du voyage</span>, pour naviguer sans réseau (60 à 120 Mo, idéalement en Wi‑Fi). À faire sur chaque appareil.</p>
+            <div class="offline-card">
+              <p class="offline-maps-status" id="offline-maps-status">…</p>
+              <div class="progress" id="offline-maps-progress" hidden><span></span></div>
+              <div class="offline-actions">
+                <button type="button" class="btn-primary" id="offline-maps-download">Télécharger les cartes hors ligne</button>
+                <button type="button" class="btn-secondary" id="offline-maps-clear" hidden>Supprimer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-head"><h3>Installer sur iPhone</h3></div>
+            <ol class="ios-steps">
+              <li>Ouvre ce site dans <strong>Safari</strong> (pas Chrome).</li>
+              <li>Touche <strong>Partager</strong> <span class="ios-share" aria-hidden="true">↑</span> en bas.</li>
+              <li>Choisis <strong>Sur l’écran d’accueil</strong> → <strong>Ajouter</strong>.</li>
+              <li>Lance <strong>Mon voyage</strong> depuis l’icône : plein écran + hors ligne.</li>
+            </ol>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-head"><h3>Export</h3></div>
+            <p class="setting-text">Tout le voyage en PDF ou sur papier (Ctrl+P / ⌘P).</p>
+            <button type="button" class="btn-secondary" id="print-trip">Imprimer / PDF du voyage</button>
+          </div>
+
+          <footer class="about">
+            <img class="about-logo" src="./img/logo.svg" alt="" width="64" height="64" />
+            <div class="about-text">
+              <strong>Mon voyage</strong>
+              <span class="about-dates" id="about-dates"></span>
+              <span class="about-status" id="about-status"></span>
+            </div>
+            <button type="button" class="btn-secondary" id="force-refresh" title="Vider le cache et recharger">Rafraîchir l’application</button>
+            <p class="about-note">Une mise à jour n’apparaît pas ? Rafraîchir vide le cache de l’app (les cartes hors ligne sont gardées).</p>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="ios-install" id="ios-install" hidden role="dialog" aria-labelledby="ios-install-title">
+    <div class="ios-install-inner">
+      <p id="ios-install-title"><strong>iPhone · mode app</strong></p>
+      <p>Ouvre dans <strong>Safari</strong>, touche <span class="ios-share" aria-hidden="true">↑</span> <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>. Une fois installée, l’app fonctionne hors ligne après la 1<sup>re</sup> visite en Wi‑Fi.</p>
+      <button type="button" class="btn-secondary" id="ios-install-dismiss">Compris</button>
+    </div>
+  </div>
+  <div class="todo-alert" id="todo-alert" hidden role="dialog" aria-labelledby="todo-alert-title">
+    <div class="todo-alert-inner">
+      <div class="todo-alert-head">
+        <p id="todo-alert-title"><span class="todo-alert-dot" aria-hidden="true"></span><strong>À faire</strong> <span class="todo-alert-count" id="todo-alert-count"></span></p>
+        <button type="button" class="todo-later" id="todo-alert-later" title="Masquer jusqu’à demain">Plus tard</button>
+      </div>
+      <ul class="todo-list" id="todo-alert-list"></ul>
+      <button type="button" class="todo-all" id="todo-alert-all">Tout voir dans Préparatifs →</button>
+    </div>
+  </div>
+
+  <div id="print-root" class="print-root" hidden aria-hidden="true"></div>
+
+  <!-- MapLibre (global maplibregl, vendorisé) puis l’app en modules ES -->
+  <script src="./lib/maplibre/maplibre-gl.js?v=5.24.0"></script>
+  <script type="module" src="./src/main.js?v=420"></script>
+</body>
+</html>

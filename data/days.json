@@ -1,0 +1,49 @@
+[
+  {
+    "n": 1,
+    "date": "1 mars 2027",
+    "dow": "Lundi",
+    "city": "exemple",
+    "moves": [
+      {
+        "when": "Arrivée 09:00",
+        "title": "Vol → Ville exemple",
+        "dummy": "Compagnie · vol exemple",
+        "mode": "Avion",
+        "leg": "arrive"
+      }
+    ],
+    "ideas": [
+      {
+        "title": "Lieu exemple — balade",
+        "lat": 13.7466,
+        "lng": 100.5393,
+        "desc": "Idée d’activité : remplacez-la par un lieu à visiter (coordonnées obligatoires)."
+      }
+    ],
+    "wake": {
+      "time": "08:00",
+      "why": "Journée libre"
+    }
+  },
+  {
+    "n": 2,
+    "date": "2 mars 2027",
+    "dow": "Mardi",
+    "city": "exemple",
+    "moves": [
+      {
+        "when": "Départ 18:00",
+        "title": "Vol retour",
+        "dummy": "Compagnie · vol exemple",
+        "mode": "Avion",
+        "leg": "depart"
+      }
+    ],
+    "ideas": [],
+    "wake": {
+      "time": "08:00",
+      "why": "Jour du départ"
+    }
+  }
+]

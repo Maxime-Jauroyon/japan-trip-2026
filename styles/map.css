@@ -1,0 +1,614 @@
+/* Carte MapLibre : scène, commandes flottantes, marqueurs villes, véhicules, quartiers, pins. */
+
+/* —— Scène carte —— */
+#stage {
+  position: absolute; inset: 0;
+  background: var(--map-bg);
+  overflow: hidden;
+  min-height: 0;
+}
+#map {
+  position: absolute; inset: 0;
+  background: var(--map-bg);
+}
+.maplibregl-canvas { outline: none; }
+.map-fallback {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 24px;
+  z-index: 3;
+  text-align: center;
+  color: var(--muted);
+}
+.map-fallback[hidden] { display: none; }
+.map-fallback p {
+  max-width: 340px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+}
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
+  margin: 0 0 8px 10px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  border-radius: 12px;
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a { color: var(--muted); }
+.maplibregl-ctrl-attrib.maplibregl-compact { min-height: 24px; }
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  filter: var(--attrib-filter, invert(1) opacity(.65));
+}
+:root[data-theme="light"] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  filter: opacity(.6);
+}
+
+/* Panneaux flottants en verre */
+.glass, #city-list, .map-ctrl-group, .home-btn, .city-banner, .hint {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
+}
+
+#city-list {
+  position: absolute; left: 14px; top: 14px; z-index: 25;
+  width: 252px; max-height: calc(100% - 28px); overflow: auto;
+  padding: 10px 8px 8px;
+  border-radius: var(--radius);
+  scrollbar-width: thin;
+}
+/* En-tête de la frise */
+.cl-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 0 6px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.cl-head span {
+  font: 600 15px/1.2 Georgia, "Times New Roman", serif;
+  color: var(--cream);
+}
+.cl-head b {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--gold);
+}
+/* Une étape : médaillon (n° en coin) relié au suivant par un pointillé */
+#city-list button {
+  position: relative;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  text-align: left; border: 0; background: transparent;
+  color: var(--cream); padding: 6px 6px; margin: 0; cursor: pointer;
+  font: inherit; font-size: 13.5px;
+  border-radius: 12px;
+  transition: background .15s ease;
+}
+#city-list button::before {
+  content: "";
+  position: absolute; left: 24px; top: 0; bottom: 0; width: 0;
+  border-left: 2px dotted rgba(var(--gold-rgb), .45);
+  z-index: 0;
+}
+#city-list .cl-head + button::before { top: 50%; }
+#city-list button:last-child::before { bottom: 50%; }
+#city-list button:hover { background: rgba(var(--fg-rgb), .06); }
+#city-list button .ico {
+  position: relative; z-index: 1;
+  flex: 0 0 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 0 0 1.5px rgba(var(--gold-rgb), .55), var(--shadow-sm);
+}
+#city-list button .ico svg { width: 28px; height: 28px; display: block; }
+.cl-step {
+  position: absolute; left: -4px; top: -3px;
+  min-width: 16px; height: 16px; padding: 0 3px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  font: 800 9.5px/1 system-ui, sans-serif; font-style: normal;
+  color: var(--bg);
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.cl-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.cl-text strong { font-size: 14px; font-weight: 650; line-height: 1.2; }
+.cl-text small {
+  font-size: 11.5px; color: var(--muted); line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cl-side {
+  flex: 0 0 auto;
+  font-size: 10.5px; font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#city-list button.active {
+  background: rgba(var(--gold-rgb), .16);
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), .45);
+}
+#city-list button.active .ico { box-shadow: 0 0 0 2px var(--gold-2), var(--shadow-sm); }
+/* Ville du jour (pendant le voyage) */
+#city-list button.is-today .ico { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px rgba(var(--fg-rgb), .06), var(--shadow-sm); }
+#city-list button.is-today .cl-side {
+  color: #fff;
+  background: var(--accent);
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.map-ctrl {
+  position: absolute; right: 16px; bottom: 72px; z-index: 25;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.map-ctrl-group {
+  display: flex; flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.map-ctrl button {
+  width: 42px; height: 40px;
+  display: grid; place-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--cream);
+  font: 500 20px/1 inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.map-ctrl button:last-child { border-bottom: 0; }
+.map-ctrl button:hover { background: rgba(var(--fg-rgb), .07); }
+.map-ctrl button[hidden] { display: none; }
+.map-ctrl .btn-3d { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--gold-2); }
+.compass-needle { width: 22px; height: 22px; transition: transform .1s linear; }
+#stage.mode-city ~ .map-ctrl #z-north,
+#stage.mode-city ~ .map-ctrl #z-3d { display: none; }
+#stage.mode-city ~ .map-ctrl .map-ctrl-group:last-child { display: none; }
+
+.home-btn {
+  position: absolute; z-index: 25;
+  right: 16px; bottom: 16px;
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  color: var(--cream);
+  cursor: pointer;
+}
+.home-btn svg { width: 21px; height: 21px; }
+@media (min-width: 901px) {
+  /* Panneau ouvert : les commandes glissent à sa gauche */
+  .map-ctrl, .home-btn { transition: right .3s cubic-bezier(.2, .8, .2, 1); }
+  #view-map:has(#panel.open) .map-ctrl,
+  #view-map:has(#panel.open) .home-btn { right: calc(min(var(--panel-w), 100% - 28px) + 28px); }
+  #view-map:has(#panel.open) .hint { display: none; }
+}
+.hint {
+  position: absolute; left: 50%; bottom: 16px; z-index: 15;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px; color: var(--muted);
+  pointer-events: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.app.city-mode .city-banner { display: block; }
+.city-banner {
+  font: 600 15px Georgia, "Times New Roman", serif;
+  color: var(--cream);
+  padding: 8px 16px;
+}
+
+/* —— Pins des villes (vue Japon) : pointe sur la ville, n° d’étape, nom + dates —— */
+.city-mark {
+  --head: 42px;
+  /* pas de position ici : .maplibregl-marker est déjà en absolu (sinon le pin se décale) */
+  display: block;
+  width: var(--head); height: calc(var(--head) + 12px);
+  border: 0; background: transparent; cursor: pointer;
+  padding: 0;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+#stage.mode-city .city-mark { display: none; }
+.city-mark { z-index: 2; }
+.city-mark.label-on, .city-mark.active { z-index: 3; }
+.cm-pin {
+  position: absolute; inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform .2s cubic-bezier(.34, 1.4, .64, 1), opacity .2s ease;
+  animation: pinIn .45s cubic-bezier(.34, 1.5, .64, 1) calc(var(--mark-i, 0) * 70ms) backwards;
+}
+.cm-head {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: var(--head); height: var(--head);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #fffef9 0%, #f4ece0 60%, #e2d5c2 100%);
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px rgba(var(--gold-rgb), .9), 0 6px 14px rgba(0, 0, 0, .38);
+  transition: box-shadow .2s ease;
+}
+.cm-head svg { width: 70%; height: 70%; display: block; overflow: visible; }
+.cm-tail { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; }
+.cm-tail::before {
+  content: ""; position: absolute; left: -8.25px; bottom: 2px;
+  width: 14px; height: 14px;
+  background: #e2d5c2;
+  border-right: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+  border-bottom-right-radius: 3px;
+  transform: rotate(45deg);
+  box-shadow: 3px 3px 0 -0.5px rgba(var(--gold-rgb), .9);
+}
+.cm-tail::after {
+  content: ""; position: absolute; left: -9px; bottom: -3px;
+  width: 18px; height: 6px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .4), transparent);
+}
+.cm-step {
+  position: absolute; z-index: 2; top: -5px; right: -7px;
+  min-width: 20px; height: 20px; padding: 0 4px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #d9b77e, #b08a4c);
+  color: #fff;
+  font: 800 11px/1 -apple-system, "Segoe UI", sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+}
+/* Mode compact (ville trop proche d’une autre à cette échelle) : point numéroté sur la ville */
+.cm-dot {
+  position: absolute; left: 50%; bottom: -9px;
+  width: 18px; height: 18px; margin-left: -9px;
+  display: none; place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #d9b77e, #b08a4c);
+  color: #fff; font: 800 10px/1 -apple-system, "Segoe UI", sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+.city-mark.is-compact .cm-pin { opacity: 0; transform: scale(.3); pointer-events: none; }
+.city-mark.is-compact .cm-dot { display: grid; }
+.city-mark.is-compact .label { opacity: 0 !important; }
+.city-mark:hover .cm-pin, .city-mark.active .cm-pin { transform: scale(1.12); }
+.city-mark.active .cm-head { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px rgba(196, 92, 38, .25), 0 8px 18px rgba(0, 0, 0, .42); }
+.city-mark .label {
+  position: absolute;
+  left: calc(var(--head) + 6px); top: calc(var(--head) / 2);
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 10px 5px;
+  border-radius: 10px;
+  white-space: nowrap;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  color: var(--cream);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(-50%) translateX(-6px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.city-mark .label b { font: 600 13px/1.15 Georgia, "Times New Roman", serif; }
+.city-mark .label small { font: 600 10.5px/1.2 -apple-system, "Segoe UI", sans-serif; color: var(--gold-2); }
+.city-mark.label-left .label { left: auto; right: calc(var(--head) + 6px); transform: translateY(-50%) translateX(6px); text-align: right; }
+.city-mark.label-on .label, .city-mark.active:not(.is-compact) .label { opacity: 1; transform: translateY(-50%) translateX(0); }
+/* Ville du jour (pendant le voyage) : seul halo animé */
+.city-mark.is-today .cm-head::after {
+  content: ""; position: absolute; inset: -6px;
+  border-radius: 50%; border: 2px solid var(--accent);
+  animation: pinRing 2.4s ease-out infinite;
+}
+.city-mark.is-today .label small { color: var(--accent); }
+@keyframes pinRing {
+  0% { opacity: .8; transform: scale(.95); }
+  70%, 100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* Mode trajet : villes concernées en évidence (MapLibre écrit l’opacité en ligne : on agit sur les enfants) */
+.app.leg-mode .city-mark:not(.leg-related) { pointer-events: none; }
+.app.leg-mode .city-mark:not(.leg-related) .cm-pin,
+.app.leg-mode .city-mark:not(.leg-related) .cm-dot { opacity: .3; }
+.app.leg-mode .city-mark:not(.leg-related) .cm-pin { transform: scale(.8); }
+.app.leg-mode .city-mark.is-compact:not(.leg-related) .cm-pin { opacity: 0; }
+.city-mark.leg-from .cm-head { box-shadow: 0 0 0 2.5px #4f98c7, 0 0 0 7px rgba(79, 152, 199, .3), 0 6px 14px rgba(0, 0, 0, .38); }
+.city-mark.leg-to .cm-head { box-shadow: 0 0 0 2.5px #e2583e, 0 0 0 7px rgba(226, 88, 62, .3), 0 6px 14px rgba(0, 0, 0, .38); }
+.city-mark.leg-from .cm-step { background: #4f98c7; }
+.city-mark.leg-to .cm-step { background: #e2583e; }
+.city-mark.leg-via .cm-head { box-shadow: 0 0 0 2px rgba(var(--gold-rgb), .9), 0 0 0 6px rgba(var(--gold-rgb), .25), 0 6px 14px rgba(0, 0, 0, .38); }
+
+/* —— Pastille fixe du mode au milieu de chaque trajet (cf. .mode-badge) —— */
+.route-vehicle {
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.vehicle-badge {
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .35), transparent 58%),
+    linear-gradient(160deg, color-mix(in srgb, var(--mode-c) 85%, #fff), var(--mode-c) 55%, color-mix(in srgb, var(--mode-c) 78%, #000));
+  border: 2px solid #fff;
+  /* anneau de la couleur du trait : la pastille « tient » sur la ligne */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mode-c) 38%, transparent), 0 3px 8px rgba(0, 0, 0, .4);
+}
+.vehicle-badge svg { width: 15px; height: 15px; }
+/* MapLibre écrit l’opacité en ligne sur le marqueur : on agit sur la pastille */
+.route-vehicle.route-dim .vehicle-badge { opacity: .12; }
+.route-vehicle.is-hidden .vehicle-badge { opacity: 0; }
+.route-vehicle.route-active .vehicle-badge {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mode-c) 35%, transparent), 0 4px 10px rgba(0, 0, 0, .45);
+}
+.vehicle-badge { transition: transform .25s ease, box-shadow .25s ease, opacity .25s ease; }
+#stage.mode-city .route-vehicle { display: none; }
+
+
+/* —— Pins des lieux (vue ville) ——
+   MapLibre écrit l’opacité inline sur l’élément marqueur → l’état visuel se règle sur les enfants. */
+.pin {
+  border: 0; background: transparent; padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pin.clustered { visibility: hidden; pointer-events: none; }
+#map.pins-static .pin .badge,
+#map.pins-static .pin-step { animation: none; }
+.pin.pin-stop { z-index: 3; }
+.pin.pin-hotel { z-index: 4; }
+.pin.on { z-index: 5; }
+.pin.selected { z-index: 9; }
+.pin .badge {
+  --k: 1;
+  --size: 38px;
+  position: relative;
+  display: block;
+  width: var(--size); height: calc(var(--size) + 12px);
+  transform-origin: 50% 100%;
+  transform: scale(var(--k));
+  transition: transform .2s cubic-bezier(.34, 1.4, .64, 1), opacity .2s ease;
+  animation: pinIn .4s cubic-bezier(.34, 1.5, .64, 1) backwards;
+}
+.pin.on .badge { --k: 1.1; animation-delay: calc(var(--step-i, 0) * 90ms); }
+.pin.selected .badge { --k: 1.28; }
+.pin:hover .badge { --k: 1.14; }
+
+/* Tête : disque (lieu) ou carré arrondi (hôtel, gare), dégradé de la couleur du type de lieu */
+.pin-head {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: var(--size); height: var(--size);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .38), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 78%, #000) 100%);
+  border: 2.5px solid #fff;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .32), inset 0 -3px 6px rgba(0, 0, 0, .14);
+}
+.pin .badge.square .pin-head { border-radius: 12px; }
+.pin-head svg {
+  width: 20px; height: 20px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25));
+}
+/* Pointe (carré tourné) + ombre portée au sol, sous la tête */
+.pin-tail {
+  position: absolute; left: 50%; bottom: 0;
+  width: 0; height: 0;
+}
+.pin-tail::before {
+  content: "";
+  position: absolute; left: -8.25px; bottom: 2px; /* pointe (coin arrondi) pile sur le point d’ancrage */
+  width: 14px; height: 14px;
+  background: color-mix(in srgb, var(--c) 82%, #000);
+  border-right: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
+  border-bottom-right-radius: 3px;
+  transform: rotate(45deg);
+}
+.pin-tail::after {
+  content: "";
+  position: absolute; left: -8px; bottom: -3px;
+  width: 16px; height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .35), transparent);
+}
+/* Halo du lieu sélectionné */
+.pin.selected .pin-head {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 6px 16px rgba(0, 0, 0, .35);
+  animation: pinHalo 1.8s ease-in-out infinite;
+}
+@keyframes pinIn {
+  from { transform: translateY(-12px) scale(.4); opacity: 0; }
+}
+@keyframes pinHalo {
+  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--c) 18%, transparent), 0 6px 16px rgba(0, 0, 0, .35); }
+}
+
+/* Nom du lieu : au survol (souris) et sur le pin sélectionné */
+.pin-label {
+  position: absolute;
+  left: calc(50% + 24px); top: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--cream);
+  font: 650 12px/1.3 -apple-system, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.pin.selected .pin-label { left: calc(50% + 30px); top: 4px; }
+.pin.selected .pin-label,
+.pin:hover .pin-label { opacity: 1; transform: none; }
+@media (hover: none) { .pin:hover:not(.selected) .pin-label { opacity: 0; } }
+
+/* Numéro d’étape (jour sélectionné) */
+.pin-step {
+  position: absolute; z-index: 2;
+  top: -6px; right: -8px;
+  min-width: 22px; height: 22px;
+  padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef7a4d, #d4483b);
+  color: #fff;
+  font: 800 12px/1 -apple-system, "Segoe UI", sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  animation: pinIn .35s cubic-bezier(.34, 1.5, .64, 1) calc(var(--step-i, 0) * 90ms + 120ms) backwards;
+}
+
+/* Lieux hors du jour sélectionné : petits points discrets, toujours touchables */
+.pin.ghost { padding: 8px; }
+.pin-dot {
+  display: block;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  opacity: .7;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.pin.ghost:hover .pin-dot { transform: scale(1.5); opacity: 1; }
+
+/* Regroupement de lieux proches : pastille avec le nombre */
+.pin-cluster {
+  border: 0; background: transparent; padding: 0;
+  cursor: pointer;
+  z-index: 6;
+  -webkit-tap-highlight-color: transparent;
+}
+.pin-cluster-bubble {
+  display: grid; place-items: center;
+  gap: 2px;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(var(--gold-rgb), .85);
+  box-shadow: 0 0 0 5px rgba(var(--gold-rgb), .16), var(--shadow-md);
+  color: var(--cream);
+  transition: transform .18s ease;
+  animation: pinIn .3s cubic-bezier(.34, 1.5, .64, 1) backwards;
+}
+.pin-cluster:hover .pin-cluster-bubble { transform: scale(1.1); }
+.pin-cluster-bubble b { font: 800 16px/1 -apple-system, "Segoe UI", sans-serif; margin-top: 4px; }
+.pin-cluster-dots { display: flex; gap: 3px; margin-bottom: 4px; }
+.pin-cluster-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+
+/* —— Itinéraire du jour —— */
+.route-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--cream);
+  font: 700 11.5px/1 -apple-system, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: chipIn .4s ease calc(.5s + var(--chip-i, 0) * 120ms) backwards;
+}
+.route-chip.is-hidden { visibility: hidden; }
+.route-chip .chip-icon {
+  display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%;
+  color: #fff; background: var(--mode-c);
+}
+.route-chip .chip-icon svg { width: 12px; height: 12px; }
+@keyframes chipIn { from { opacity: 0; transform: scale(.7); } }
+#stage.mode-country .day-summary,
+.day-summary[hidden] { display: none; }
+.day-summary {
+  position: absolute; left: 50%; top: 62px; z-index: 24;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: chipIn .35s ease backwards;
+}
+.day-summary strong { color: var(--gold-2); }
+.day-summary .sep { opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-pin, .city-mark.is-today .cm-head::after, .pin.selected .badge svg,
+  .pin .badge, .pin-step, .pin-cluster-bubble, .route-chip, .day-summary, .pin.selected .pin-head { animation: none; }
+}
+
+/* —— Ma position —— */
+.btn-locate svg { width: 20px; height: 20px; display: block; margin: auto; }
+.btn-locate .locate-dot { opacity: 0; transition: opacity .2s ease; }
+.btn-locate.on { color: var(--blue-ink); }
+.btn-locate.on .locate-dot { opacity: 1; }
+.btn-locate.busy svg { animation: locateBusy 1s ease-in-out infinite; }
+@keyframes locateBusy { 50% { opacity: .35; } }
+.user-pos { position: absolute; width: 0; height: 0; pointer-events: none; }
+.user-pos-dot, .user-pos-halo {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.user-pos-dot {
+  width: 16px; height: 16px;
+  background: #2f80ed;
+  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, .35);
+}
+.user-pos-halo {
+  width: 40px; height: 40px;
+  background: rgba(47, 128, 237, .16);
+  border: 1px solid rgba(47, 128, 237, .35);
+  transition: width .3s ease, height .3s ease;
+}
+.pos-toast {
+  position: absolute; left: 50%; top: 14px; z-index: 60;
+  transform: translate(-50%, -12px);
+  max-width: min(92%, 420px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
+  color: var(--cream);
+  font-size: 13px; line-height: 1.4; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.pos-toast.show { opacity: 1; transform: translate(-50%, 0); }

@@ -1,0 +1,23 @@
+{
+  "name": "voyage-trip-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Modèle de carnet de voyage — site statique (GitHub Pages), modules ES sans build.",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test \"tests/*.test.js\"",
+    "validate": "node scripts/validate-data.mjs",
+    "check": "node scripts/validate-data.mjs && node scripts/check-architecture.mjs && node --test \"tests/*.test.js\"",
+    "precache": "node scripts/gen-precache.mjs",
+    "version:bump": "node scripts/bump-version.mjs",
+    "architecture": "node scripts/check-architecture.mjs",
+    "thumbs": "node scripts/make-thumbs.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "photos": "node scripts/compress-photos.mjs",
+    "e2e": "node tests/e2e/carnet.e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
